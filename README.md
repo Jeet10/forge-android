@@ -1,79 +1,113 @@
-# FORGE — Strength & Progress (v5.0 final)
-Personal offline workout tracker for Android, with a standalone browser preview.
+﻿# FORGE — Strength & Progress
 
-## Android installation: build the APK first
-An APK is not included: the authoring environment has Java but no Android SDK/Gradle and cannot download the required packages. The Android project has not been compiled or tested on a device.
+FORGE is an offline strength training tracker for Android. Build a routine, log sets between rests, and compare your current working weights with past peaks. Your training history stays on your device. No account or internet connection is required.
 
-### Option A — Android Studio on your computer
-1. Install Android Studio (https://developer.android.com/studio).
-2. Extract this ZIP, then open the `forge-android` folder as a project (the folder containing `settings.gradle`).
-3. Install Android SDK Platform 35 and Build Tools 35.0.0 via SDK Manager. Use Gradle 8.9, Android Gradle Plugin 8.7.3 and JDK 17. If Android Studio needs a wrapper, select a local Gradle 8.9 distribution or install Gradle 8.9 and run `gradle wrapper --gradle-version 8.9` in this folder; wrapper binaries are not bundled.
-4. Sync Gradle. Use Build > Build Bundle(s) / APK(s) > Build APK(s) (menu wording can differ), or run `gradle :app:assembleDebug` from the project root (or `gradlew.bat :app:assembleDebug` on Windows once a wrapper is generated).
-5. The debug-signed APK will be at `app/build/outputs/apk/debug/app-debug.apk` if the build succeeds.
-6. Transfer the APK to your own phone. Open it with the Files app and allow installation from that app if prompted. The app needs Android 8.0 or later. Install only your own built APK; you can revoke the install permission afterwards.
-7. In FORGE, open More > Timer & notification permissions. Allow notifications and, if offered, exact alarms for more reliable alerts. Test a 10-second timer with the screen locked before relying on it in the gym. Android Doze, OEM battery restrictions, force-stop and notification settings may delay/prevent reminders; no guarantee of alarm delivery on all phones.
+[![Latest release](https://img.shields.io/github/v/release/Jeet10/forge-android)](https://github.com/Jeet10/forge-android/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Jeet10/forge-android/total)](https://github.com/Jeet10/forge-android/releases)
 
-### Option B — GitHub Actions (no local SDK)
-1. Create a private GitHub repository. Upload the project contents, including the hidden `.github/workflows/build-apk.yml` (GitHub web upload may omit hidden directories; add the workflow using GitHub's file editor if necessary). Keep `app`, `settings.gradle` and `build.gradle` at the repository root.
-2. Open Actions > Build FORGE APK > Run workflow (enable Actions if prompted). This workflow installs Java, Android SDK, Gradle 8.9, builds the debug APK and uploads it as an artifact.
-3. If the run succeeds, download `FORGE-debug-APK` from the run's Artifacts section, extract `app-debug.apk`, and transfer it to your phone.
-4. The workflow is supplied but has not been run here. GitHub hosted minutes and artifact retention depend on your account. Debug signing keys may vary between machines or CI runs; export a backup before reinstalling or changing signing keys. For long-term distribution use a stable release signing key kept private.
+[Download APK](https://github.com/Jeet10/forge-android/releases/latest/download/FORGE.apk) · [All releases](https://github.com/Jeet10/forge-android/releases) · [Changelog](CHANGELOG.md) · [Build from source](#build-from-source)
 
-### Browser preview now
-Open `app/src/main/assets/index.html` in a desktop browser, or use the separate FORGE HTML download. All workout logic runs offline. It uses browser localStorage, not Android SQLite. Some Android file viewers or browsers block local HTML scripts or persistence; use a normal browser or serve locally (`python -m http.server 8000` from assets and open `http://localhost:8000/` on your computer). Browser sound/vibration and background timing depend on the browser; lock-screen reminders are not supported reliably in this preview. Export JSON backups to transfer data between preview and native app.
+## Install on Android
 
-## Implementation
-- Local HTML/CSS/JavaScript user interface in a Java Android WebView. Native wrapper uses Android SQLite (one versioned JSON state record, atomically replaced), AlarmManager, NotificationManager and Android Storage Access Framework. Chosen instead of Kotlin/Compose/Room to keep the first version dependency-light. No network permission, no account, no server.
-- 37 supplied exercises and 15 suggested abs/skills/serratus exercises. Original entries retained; preseason loads are undated reference records, not invented workouts. The reverse cable curl unit and dragon flag load remain unknown; preacher curl archived because marked ❌. Starter workout selections are editable; not every exercise is active by default.
-- Editable variable-length rotation, named training/rest days, optional abs on selected days based on self-reported recovery, custom workouts and independent skill sessions. Current working load = first completed working/failure set of latest comparable saved session. Peak load includes supplied reference and all saved non-warm-up sets; it is not a complete strength score. Changing machine profile or unit separates comparisons. The current comeback baseline is first comparable saved working session in that period; historical periods are visible in Comeback mode & history, including previous peak and improvement. Imported loads are references, not current sessions.
-- Per-set loads, reps/seconds, optional RIR, set types, notes, validation, draft recovery, editing saved set loads/reps and deleting sessions, manual comeback, current/peak trend, conservative progression and basic repeated-performance indicator, configurable per-exercise timer, body measurement logs, JSON backup and CSV export.
-- Native notification permissions are optional; without exact-alarm permission Android uses inexact alarms. Timer end is stored as a timestamp. The timer is not guaranteed after reboot/force-stop; no boot receiver or foreground service is supplied. No automatic remote sync.
+FORGE requires **Android 8.0 or later**.
 
-## Verification and scope
-Browser integration tests ran in Chromium via Playwright with a storage shim because sandbox browser navigation is blocked. The tests passed: seed count, comeback blank starting load, logging, preserving 90 KG peak while current 60 then 65 KG, timer completion and pause/resume, saved draft restoration from serialized state, rotation, library search, measurements, JSON restore. These are not Android device tests; real Android SQLite, filesystem and notifications have not been executed. Run `python test_browser.py` with Playwright and Chromium installed for the same checks (the script expects `/usr/bin/chromium`).
+1. Download `FORGE.apk` from the [latest release](https://github.com/Jeet10/forge-android/releases/latest). If the release has no APK, use the [build instructions](#build-from-source).
+2. Open the APK from your Downloads folder. If Android prompts you, allow installation from the app you used to open the file. You can revoke that permission afterward.
+3. Tap **Install**, then open **FORGE**.
 
-V2 limitations are historical; see V3 changes and remaining limitations below. The master prompt describes the fuller roadmap; this release is the working core, not all roadmap features. Backup import replaces current data rather than merging duplicates; always export first.
+**Updating an existing installation?** Export a [JSON backup](#backups-and-privacy) first. Android requires a matching signing key for an in-place update. Uninstalling FORGE erases its local data.
 
-## Version 2 changes and upgrade
-- Export JSON backup from v1 before updating. V2 reads and migrates v1 state and backup files without inventing sessions. Separate HTML files may use separate browser storage; restore your v1 JSON backup in v2. Android updates require the same signing key; if different, export before uninstalling.
-- Library > exercise > Delete exercise permanently removes its imported reference, recorded sets, routine entries and goal stages. Empty saved sessions are removed; archive instead to retain data. Active draft references block deletion.
-- Training goals are customizable: add, edit, delete, reorder and mark milestones; targets may be repetitions, seconds or compatible load. Goal deletion does not delete workout history. Goals are not a medical readiness assessment.
-- Customize rotation: rename days, mark rest days, add or remove last day, choose conditional abs. Abs recovery is reset after logged abs work.
-- Browser regression tests passed, plus `python test_v2.py`: goal CRUD/load target, archive/restore/delete, routine/goal cleanup, conditional abs, variable rotation, current and peak tracking, ended comeback, timer undo and v1 backup migration. Native Android build remains untested.
+## Your first workout
 
+On first launch, choose one of two options.
 
-## Version 3 — modern UI and flexible training
-- The UI uses a dark graphite palette, lime accent, layered cards, icon navigation and accessible drag handles. Drag workout days, planned exercises, active workout exercises and goal stages; the grip also supports keyboard Up/Down. The current rotation day follows its identity when days move. Use the grip, not the text input, to initiate a drag.
-- All 52 built-in exercises have offline primary/secondary muscle labels, technique notes and a schematic front/back target-muscle illustration. The diagrams are broad anatomical regions, not exercise-motion demonstrations. Add or edit guide text for custom exercises in exercise settings.
-- On first launch, choose **Start fresh** to build a routine or select a starter rotation with no imported loads or goals. Choose **Import** to restore a FORGE JSON backup. Existing backups migrate without first-launch resets. Units are configurable per exercise, including gym-specific settings.
-- Workout templates: save, rename, switch and delete routine snapshots. Includes editable Push/Pull/Legs, Upper/Lower and Full Body starters. Switching requires finishing/discarding active workout; past sessions remain intact.
-- Gym profiles: keep machine and unit preferences separately for each gym, with comparisons scoped to gym, equipment and unit. Default-gym reference weights stay separate. Switch back to recover the appropriate working history.
-- Deload: an optional training flag for new sessions, blank starting loads, and suspended overload advice. It does not calculate a medical recovery assessment or prescribe automatic percentages. Comeback mode remains independent.
-- Progress: 7/30/90-day completed session counts and non-warm-up sets by assigned muscle group (not individual muscles). Access history, measurements, goals and photos from Progress.
-- Supersets: link two exercises in a current workout, set a 1–300 second transition rest, then normal rest after the second exercise. The timer suggests the partner; user chooses which exercise to log. Superset links are session-specific, not saved in routine templates.
-- Progress photos: local compressed JPEGs, notes, dates and deletion. Photos are included in JSON backups; protect those files. Browser storage quotas and large backups may limit how many can be saved. Android photo picker and decoding are implemented but not tested on device; some formats/orientation may vary.
-- Android home-screen FORGE Rest widget uses a countdown chronometer, updates on timer start/pause/end and opens FORGE on tap. Add from launcher widgets after installing. Exact alarm restrictions still apply. Native widget and picker are uncompiled/untested.
-- Data recovery: invalid saved state is not automatically overwritten; restore a valid backup or explicitly reset. SQLite reads the JSON state in chunks to reduce large-row cursor issues. This native change still needs Android testing.
-- Quick guide explains app terminology and features. Existing V1/V2 backups remain supported, but V3 backups cannot be assumed compatible with older versions.
+| Option | What happens |
+| --- | --- |
+| **Start fresh** | Open the exercise catalog and workout templates with no personal records or goals. Choose Push/Pull/Legs, Upper/Lower, Full Body, or build your own rotation. |
+| **Import** | Select a FORGE JSON backup and confirm the restore to bring back your routine, settings, and history. |
 
-### V3 verification
-Run `python test_v3.py` (Playwright + Chromium) alongside `test_browser.py` and `test_v2.py`. All three suites passed in the authoring environment using a browser storage shim. V3 tests cover first-launch choices, guides, pointer drag and keyboard reorder, active rotation identity, templates, profile isolation, deload, superset timer transition, timer-source preservation after reorder, analytics, photo add/delete, V2 migration and V3 backup restoration. Native Android build, lock-screen alarms, actual SQLite data, widget, photo picker and real-device touch performance have not been tested. The project still needs compilation with an Android SDK.
+Open **Train** to start a workout. Enter the weight and reps or duration for each set, then tap **✓** to log it. Tap **Finish workout** to save the session to your history. FORGE keeps unfinished workouts as drafts.
 
-### Stable Android updates (release signing)
-For personal long-term use, create your own release keystore in Android Studio (Build > Generate Signed Bundle / APK > APK > Create new keystore). Keep the keystore and passwords privately backed up; do not commit them to GitHub. Use the same keystore, alias and application ID `com.j33t.forge` for every release and increase versionCode. Android will reject updates signed with a different key. Debug builds signed with a different key require uninstall/reinstall, which erases app data; export a JSON backup first. No private signing key or signed APK is bundled. A complete store-ready release and automatic update mechanism are not implemented.
+To change your schedule, open **More → Edit workout rotation**. For an explanation of the training modes and records, open **More → Quick guide**.
 
-### Remaining scope
-The UI is an original CRED-inspired design, not a copy of that app. No exercise videos or animated form demonstrations are included. Advanced analytics, long-term device stress tests, full per-muscle volume accounting, reusable template supersets, experience-level onboarding, and full production release QA remain future work.
+## Training features
 
-## Version 4 — custom exercise creation and workout calendar
-- From Train > Add exercise or More > Edit workout rotation > Add or create exercise, search your library, filter by category, or tap Create new exercise. A search query can become the new exercise name. Save to the library and add to the intended routine or active workout in one action. Custom exercises are reusable; duplicate names (case insensitive) are rejected. Library > Add also supports creating without adding to a routine.
-- Exercise creation/editing now has a selectable primary/secondary muscle catalog, an immediate offline front/back muscle preview, optional additional muscle labels and optional technique description. Primary/secondary overlap is removed, and common anatomical aliases are highlighted. Unrecognized or very specific labels remain as text; diagrams show broad regions rather than precise muscle subdivisions. The library category is separate from anatomical targets and still drives group-level analytics. Advanced logging settings are collapsible.
-- Open Calendar from Home, Progress or History. Browse months, jump to today, select dates, review logged sessions with sets, unit, reps/seconds, exercise notes, duration, gym, comeback/deload flags, and body logs. Monthly totals count workouts, non-warm-up training sets and explicitly logged rest dates. Workouts are grouped by local start date, not UTC. Completing a rest day records it automatically; historical rest can be recorded manually. Future plans/notes are editable personal entries; they do not advance the rotation, schedule workouts or trigger reminders. Undated imported references do not appear as workout sessions. Photos are linked to the existing photo journal by date count, not duplicated in the calendar.
-- Additive `calendarLogs` data is validated, included in backups, and defaults to an empty list when importing V1–V3. The storage key and schema version 3 are retained for compatible migration; the Android application version is 4.0 (versionCode 4). Export a backup before updating, especially across separate HTML files or signing keys.
-- Browser verification: `python test_v4.py` tests custom creation in both contexts, live primary and secondary highlights, saved edits, day/month selection, calendar session details, notes/rest CRUD, backup restoration and migration. Existing V1, V2 and V3 suites also passed against the V4 code. Browser tests use a localStorage shim and do not verify native Android behavior. Android SDK/Gradle are still unavailable here; APK compilation, real-device interaction and lock-screen notifications remain untested.
+- **Workout planning** — Save routine templates, reorder exercises and training days, and add rest days to a rotation of any length.
+- **Exercise library** — Browse 52 built-in exercises with technique notes and muscle diagrams. Create custom exercises and choose their units, target muscles, and rest times.
+- **Set logging** — Track warm-ups, working sets, failure sets, supersets, notes, and optional reps in reserve (RIR).
+- **Progress tracking** — Review sessions on a calendar, compare training volume by muscle group, and track goals, body measurements, and progress photos.
+- **Gym profiles** — Keep records separate when equipment or units differ between gyms.
+- **Comeback and deload modes** — Establish a new working baseline after a break while keeping past records, or pause progression suggestions during lighter training.
 
-## V5 final interface and calendar
-- Calendar grid supports left swipe for next month, right swipe for previous month, plus the existing arrows, Today and month picker. Vertical scrolling and ordinary date taps remain available. Directional transitions and drag feedback respect reduced-motion settings.
-- Offline graphite/metallic surfaces, raised controls, recessed input fields, a decorative vector dumbbell and a tactile navigation bar. Inspired by CRED's public Synth/NeoPOP visual language; no CRED assets or private code are included. No external graphics dependencies.
-- Data schema and Android application ID remain unchanged; export JSON before upgrading. The new version does not alter historical records.
-- Browser test: `python test_v5.py` (Playwright and Chromium required). Android build and on-device gestures, native SQLite and timer notifications remain unverified.
+### How FORGE compares lifts
+
+**Current** uses the first completed working or failure set from your latest comparable session. **Peak** uses the highest recorded non-warm-up load, including imported reference weights. An imported reference can contribute to a peak without creating a workout on the calendar.
+
+### Rest timers
+
+Open **More → Timer & notification permissions** to enable notifications and, where available, exact alarms. Add the **FORGE Rest** widget to your Android home screen to see the countdown.
+
+Try a short timer with your screen locked. Battery restrictions can delay alerts, and reminders may be lost after a reboot or force-stop.
+
+## Backups and privacy
+
+FORGE stores Android data locally in SQLite. The app requests no internet permission and provides no cloud sync. Keep a backup outside the app before changing devices, reinstalling, or clearing app data.
+
+Under **More → Data & privacy**, choose the format that fits your task.
+
+| Action | Use it to |
+| --- | --- |
+| **Export JSON backup** | Save a restorable copy of your data, including progress photos. Keep this file private. |
+| **Restore JSON backup** | Load a saved backup into an existing installation. |
+| **Export CSV history** | Review workout history in a spreadsheet. Use JSON for restores. |
+
+**Restoring a backup replaces all local data.** Export your current data first if you want to keep it.
+
+## Browser preview
+
+Open [index.html](app/src/main/assets/index.html) locally in a desktop browser. If local files are restricted, run this command from the repository root and visit [localhost:8000](http://localhost:8000/).
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1 --directory app/src/main/assets
+```
+
+The preview uses browser local storage. Transfer data between the preview and Android with a JSON backup. Browser storage limits can affect large photo collections, and background timer alerts depend on the browser.
+
+## Build from source
+
+The Android app runs the bundled HTML, CSS, and JavaScript interface in a WebView. Java handles SQLite storage, file selection, alarms, notifications, and the home-screen widget.
+
+### Local debug build
+
+Install JDK 17, Gradle 8.9, Android SDK Platform 35, and Build Tools 35.0.0. The project uses Android Gradle Plugin 8.7.3. A Gradle wrapper is not bundled.
+
+Open the repository root in Android Studio or run the following command from that directory with Gradle on your PATH.
+
+```sh
+gradle :app:assembleDebug
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+### GitHub Actions
+
+The [Build FORGE APK workflow](.github/workflows/build-apk.yml) runs on pushes to `main` and supports manual runs from **Actions → Build FORGE APK → Run workflow**.
+
+Download the **FORGE-debug-APK** artifact from a successful run and extract `app-debug.apk`. Artifacts are retained for 30 days. Publishing a signed APK to GitHub Releases is a separate step.
+
+For distribution, keep the application ID `com.j33t.forge`, increment `versionCode`, and sign each update with the same private release key. Back up the keystore securely and keep it out of version control. Debug signing keys can vary between builds.
+
+## Testing
+
+The browser suites use Python, Playwright, and Chromium. They expect Chromium at `/usr/bin/chromium` and write screenshots to Linux paths including `/tmp` and `/mnt/data`. Adjust those paths for your environment.
+
+```sh
+python -m pip install playwright
+python test_browser.py
+python test_v2.py
+python test_v3.py
+python test_v4.py
+python test_v5.py
+```
+
+The tests simulate browser storage and cover workout logging, migrations, onboarding, backup restoration, exercise editing, and calendar gestures. Verify SQLite persistence, file and photo pickers, lock-screen notifications, and the widget separately on Android.
