@@ -1,18 +1,27 @@
-﻿# FORGE — Strength & Progress
+﻿
+<div align="center">
 
-FORGE is an offline strength training tracker for Android. Build a routine, log sets between rests, and compare your current working weights with past peaks. Your training history stays on your device. No account or internet connection is required.
+# FORGE
+
+### Strength & Progress
+
+A premium, offline-first Android fitness tracker for strength training, hypertrophy and calisthenics.
+
+Build your routine, log your sets, track your progress and achieve your fitness goals. No account, no internet, no subscriptions.
 
 [![Download APK](https://img.shields.io/badge/Download-Android_APK-84CC16?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Jeet10/forge-android/releases/latest/download/FORGE.apk)
 
 [![Release](https://img.shields.io/badge/Release-v5.0.0-84CC16?style=flat-square)](https://github.com/Jeet10/forge-android/releases/latest)
-
-[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android)]()
-
-[![Storage](https://img.shields.io/badge/Storage-Offline-4285F4?style=flat-square)]()
-
-[![Privacy](https://img.shields.io/badge/Privacy-Local_First-8B5CF6?style=flat-square)]()
+![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android)
+![Storage](https://img.shields.io/badge/Storage-Offline-4285F4?style=flat-square)
+![Privacy](https://img.shields.io/badge/Privacy-Local_First-8B5CF6?style=flat-square)
 
 [All releases](https://github.com/Jeet10/forge-android/releases) · [Changelog](CHANGELOG.md) · [Build from source](#build-from-source)
+
+</div>
+
+---
+
 
 ## Install on Android
 
