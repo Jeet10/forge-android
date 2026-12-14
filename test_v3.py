@@ -8,7 +8,14 @@ with sync_playwright() as p:
  def load(raw=None):
   shim='<script>var __stored='+json.dumps(raw)+';Object.defineProperty(window,"localStorage",{value:{getItem:()=>__stored,setItem:(k,v)=>{__stored=v}}});</script>'
   page.set_content(html.replace("<script>\n'use strict';",shim+"<script>\n'use strict';",1))
- load();page.get_by_role('button',name='Use Jeet’s existing routine').click();assert page.evaluate('valid(S)&&S.version===3&&S.exercises.length===52&&Object.keys(GUIDE).length===52')
+ load()
+ choices=page.locator('.onboard-choices button')
+ assert choices.evaluate_all("buttons => buttons.map(b => b.firstChild.textContent.trim())")==['Start fresh','Import']
+ with page.expect_file_chooser() as picker:
+  choices.nth(1).click()
+ picker.value.set_files({'name':'forge.json','mimeType':'application/json','buffer':page.evaluate('JSON.stringify(initial())').encode()})
+ page.wait_for_function('S.onboarded')
+ assert page.evaluate('valid(S)&&S.version===3&&S.exercises.length===52&&Object.keys(GUIDE).length===52')
  page.screenshot(path='/tmp/forge-v3-home.png',full_page=True)
  page.evaluate("go('plan')");a=page.locator('[data-sort-list="plan:0"] > [data-sort-row]');assert a.count()==7
  h=a.nth(0).locator('.sort-grip');h.scroll_into_view_if_needed();x=h.bounding_box();y=a.nth(1).bounding_box();page.mouse.move(x['x']+x['width']/2,x['y']+x['height']/2);page.mouse.down();page.mouse.move(y['x']+30,y['y']+y['height']/2,steps=12);page.mouse.up();assert page.evaluate("S.plans[0][1]==='ch1'")

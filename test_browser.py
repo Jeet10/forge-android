@@ -14,7 +14,7 @@ with sync_playwright() as p:
         shim='<script>var __stored='+json.dumps(saved)+';Object.defineProperty(window,"localStorage",{value:{getItem:()=>__stored,setItem:(k,v)=>{__stored=v}}});</script>'
         page.set_content(html.replace('<script>\n\'use strict\';',shim+'<script>\n\'use strict\';',1))
     load_html()
-    page.get_by_role('button',name='Use Jeet’s existing routine').click()
+    page.evaluate("forgeRestore(JSON.stringify(initial()))")
     assert page.locator('h1').first.inner_text()=='Make today count.'
     assert page.evaluate('S.exercises.length')==52
     page.evaluate("toggleComeback();startWorkout()")
