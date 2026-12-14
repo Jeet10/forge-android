@@ -2,10 +2,17 @@
 
 FORGE is an offline strength training tracker for Android. Build a routine, log sets between rests, and compare your current working weights with past peaks. Your training history stays on your device. No account or internet connection is required.
 
-[![Latest release](https://img.shields.io/github/v/release/Jeet10/forge-android)](https://github.com/Jeet10/forge-android/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Jeet10/forge-android/total)](https://github.com/Jeet10/forge-android/releases)
+[![Download APK](https://img.shields.io/badge/Download-Android_APK-84CC16?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Jeet10/forge-android/releases/latest/download/FORGE.apk)
 
-[Download APK](https://github.com/Jeet10/forge-android/releases/latest/download/FORGE.apk) · [All releases](https://github.com/Jeet10/forge-android/releases) · [Changelog](CHANGELOG.md) · [Build from source](#build-from-source)
+[![Release](https://img.shields.io/badge/Release-v5.0.0-84CC16?style=flat-square)](https://github.com/Jeet10/forge-android/releases/latest)
+
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android)]()
+
+[![Storage](https://img.shields.io/badge/Storage-Offline-4285F4?style=flat-square)]()
+
+[![Privacy](https://img.shields.io/badge/Privacy-Local_First-8B5CF6?style=flat-square)]()
+
+[All releases](https://github.com/Jeet10/forge-android/releases) · [Changelog](CHANGELOG.md) · [Build from source](#build-from-source)
 
 ## Install on Android
 
