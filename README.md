@@ -31,7 +31,7 @@ FORGE requires **Android 8.0 or later**.
 2. Open the APK from your Downloads folder. If Android prompts you, allow installation from the app you used to open the file. You can revoke that permission afterward.
 3. Tap **Install**, then open **FORGE**.
 
-**Updating an existing installation?** Export a [JSON backup](#backups-and-privacy) first. Android requires a matching signing key for an in-place update. Uninstalling FORGE erases its local data.
+**Updating an existing installation?** Export a [JSON backup](#backups-and-privacy) first. Android requires a matching signing key for an in-place update. Uninstalling FORGE erases its local data. Version 5.0 and earlier used temporary keys, so moving to 5.1 needs one last uninstall: export a backup, uninstall, install 5.1, then choose **Restore a backup**.
 
 ## Your first workout
 
@@ -110,9 +110,11 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 The [Build FORGE APK workflow](.github/workflows/build-apk.yml) runs on pushes to `main` and supports manual runs from **Actions → Build FORGE APK → Run workflow**.
 
-Download the **FORGE-debug-APK** artifact from a successful run and extract `app-debug.apk`. Artifacts are retained for 30 days. Publishing a signed APK to GitHub Releases is a separate step.
+Every build is signed with the project's release key and gets a higher `versionCode`, so it installs over the previous one and keeps your data. The workflow stops if the key is not set up. See [Signing](docs/SIGNING.md).
 
-For distribution, keep the application ID `com.j33t.forge`, increment `versionCode`, and sign each update with the same private release key. Back up the keystore securely and keep it out of version control. Debug signing keys can vary between builds.
+Download the **FORGE-APK** artifact from a successful run and extract `FORGE.apk`. Artifacts are retained for 30 days. Publishing the APK to GitHub Releases is a separate step.
+
+Keep the application ID `com.j33t.forge` and update `versionName` in `app/build.gradle` for each release. Local debug builds use a different key, so they cannot update an app installed from this workflow.
 
 ## Testing
 

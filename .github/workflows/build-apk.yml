@@ -18,6 +18,21 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      # Fail early: an APK signed with any other key cannot update an installed app.
+      - name: Prepare signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.FORGE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.FORGE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Signing key missing. Add the FORGE_KEYSTORE_BASE64 and FORGE_KEYSTORE_PASSWORD secrets. See docs/SIGNING.md."
+            exit 1
+          fi
+          if ! printf '%s' "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/forge-release.p12"; then
+            echo "::error::FORGE_KEYSTORE_BASE64 is not valid base64. Copy it again using docs/SIGNING.md."
+            exit 1
+          fi
+
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
@@ -35,12 +50,25 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build FORGE APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        env:
+          FORGE_KEYSTORE_FILE: ${{ runner.temp }}/forge-release.p12
+          FORGE_KEYSTORE_PASSWORD: ${{ secrets.FORGE_KEYSTORE_PASSWORD }}
+          # Rises with every run and stays above the hand-numbered releases.
+          FORGE_VERSION_CODE_BASE: 100
+        run: |
+          export FORGE_VERSION_CODE=$((FORGE_VERSION_CODE_BASE + GITHUB_RUN_NUMBER))
+          gradle :app:assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk FORGE.apk
+
+      - name: Check signature
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs FORGE.apk | tee certs.txt
+          if grep -q 'CN=Android Debug' certs.txt; then echo "::error::The APK is signed with a debug key."; exit 1; fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: FORGE-debug-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: FORGE-APK
+          path: FORGE.apk
           if-no-files-found: error
           retention-days: 30
