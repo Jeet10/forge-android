@@ -1,7 +1,8 @@
 ﻿# FORGE changelog
 
-## Unreleased
+## 5.1
 
+- Signed builds with one permanent key so updates install over the existing app. Moving from 5.0 needs one last uninstall, so export a backup first.
 - Simplified set logging to weight, reps and a larger ✓. Set type, reps in reserve, rest time, supersets, notes and deletion moved into ⋯ menus.
 - Carried an entered weight to the remaining sets, and showed last time's reps as hints that ✓ logs when no reps are typed.
 - Folded finished exercises and kept Finish on screen during a workout.
