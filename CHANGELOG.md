@@ -12,6 +12,8 @@
 - Limited More to the rest timer, backups and training options. Measurements and photos moved to Progress.
 - Rewrote labels, messages and the quick guide in plain language, and spelled out units.
 - Made Android Back return to the previous level before Home.
+- Added a sound when you tick a set, with a longer one for the last set of an exercise. Turn it off under More.
+- Rebuilt drag-to-reorder: the held item follows your finger, the others slide aside, and cards fold while you drag.
 - Refused invalid loads and reps that could make saved data unreadable.
 
 ## 5.0

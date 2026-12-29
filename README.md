@@ -127,6 +127,7 @@ python test_v4.py
 python test_v5.py
 python test_v6.py
 python test_v7.py
+python test_v8.py
 ```
 
 The tests simulate browser storage and cover workout logging, migrations, onboarding, backup restoration, exercise editing, and calendar gestures. Verify SQLite persistence, file and photo pickers, lock-screen notifications, and the widget separately on Android.
