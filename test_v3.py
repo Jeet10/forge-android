@@ -10,9 +10,9 @@ with sync_playwright() as p:
   page.set_content(html.replace("<script>\n'use strict';",shim+"<script>\n'use strict';",1))
  load()
  choices=page.locator('.onboard-choices button')
- assert choices.evaluate_all("buttons => buttons.map(b => b.firstChild.textContent.trim())")==['Start fresh','Import']
+ assert choices.evaluate_all("buttons => buttons.map(b => b.firstChild.textContent.trim())")==['Full body','Push / Pull / Legs','Upper / Lower','Build my own','Restore a backup']
  with page.expect_file_chooser() as picker:
-  choices.nth(1).click()
+  choices.last.click()
  picker.value.set_files({'name':'forge.json','mimeType':'application/json','buffer':page.evaluate('JSON.stringify(initial())').encode()})
  page.wait_for_function('S.onboarded')
  assert page.evaluate('valid(S)&&S.version===3&&S.exercises.length===52&&Object.keys(GUIDE).length===52')
@@ -27,6 +27,6 @@ with sync_playwright() as p:
  page.evaluate("toggleDeload();assertDummy=undefined") if False else page.evaluate('toggleDeload()');assert page.evaluate("suggestion(ex('ch1'),stats('ch1')).includes('Deload active')");page.evaluate('toggleDeload();setDay(1);startWorkout()');assert page.evaluate('S.draft.entries.length>1');page.evaluate('pairDialog(0)');page.locator('#pair-index').select_option('1');page.locator('#pair-rest').fill('20');page.get_by_role('button',name='Link exercises').click();page.evaluate("changeSet(0,0,'weight','60');changeSet(0,0,'reps','10');markSet(0,0)");assert page.evaluate('S.timer.seconds===20&&S.timer.label.includes("Superset")');page.evaluate("reorder('workout',0,1)");assert page.evaluate('S.timer.source.entry===1');page.evaluate('finishWorkout();go("analytics")');assert page.evaluate('S.sessions.length===1&&valid(S)');page.screenshot(path='/tmp/forge-v3-progress.png',full_page=True)
  print("before photo",flush=True);page.evaluate("go('photos')");page.locator('#photo-file').set_input_files({'name':'test.png','mimeType':'image/png','buffer':base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAADwAAABQCAIAAADKqIEEAAAAcElEQVR4nO3OQQ3AIAAAMUDS3sjBv4Z52OPIklZB53P2+Jt1O/CFdEW6Il2RrkhXpCvSFemKdEW6Il2RrkhXpCvSFemKdEW6Il2RrkhXpCvSFemKdEW6Il2RrkhXpCvSFemKdEW6Il2RrkhXpCvSlRdNwgFy/LDR7gAAAABJRU5ErkJggg==')});page.get_by_role('button',name='Save photo').click();page.wait_for_function('S.photos.length===1',timeout=6000);assert page.evaluate('valid(S)');page.evaluate('deletePhoto(S.photos[0].id)');assert page.evaluate('S.photos.length===0')
  print('after photo',flush=True);old=page.evaluate('JSON.stringify(S)');page.evaluate('(x)=>restore(x)',old);assert page.evaluate('valid(S)&&S.sessions.length===1&&S.templates.length===1');legacy=page.evaluate('(()=>{let a=JSON.parse(JSON.stringify(S));a.version=2;return JSON.stringify(a)})()');page.evaluate('(x)=>restore(x)',legacy);assert page.evaluate('valid(S)&&S.version===3&&S.sessions.length===1');
- print("after backup",flush=True);page=b.new_page(viewport={"width":390,"height":844});page.on("pageerror",lambda e:errors.append(str(e)));page.on("dialog",lambda d:d.accept());load();page.get_by_role('button',name='Start fresh').click();assert page.evaluate('S.goals.length===0&&S.exercises.every(e=>e.seedLoad===null&&e.seedReps.length===0)&&valid(S)');assert not errors,errors
+ print("after backup",flush=True);page=b.new_page(viewport={"width":390,"height":844});page.on("pageerror",lambda e:errors.append(str(e)));page.on("dialog",lambda d:d.accept());load();page.get_by_role('button',name='Build my own').click();assert page.evaluate('S.goals.length===0&&S.exercises.every(e=>e.seedLoad===null&&e.seedReps.length===0)&&valid(S)');assert not errors,errors
  print('PASS: onboarding, 52 exercise guides, mouse drag, keyboard reorder, day identity, templates, gym separation, deload, supersets, timer source, analytics, photo add/delete, V2 migration, backup restore')
  b.close()

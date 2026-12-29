@@ -35,16 +35,17 @@ FORGE requires **Android 8.0 or later**.
 
 ## Your first workout
 
-On first launch, choose one of two options.
+On first launch, choose how you want to train.
 
 | Option | What happens |
 | --- | --- |
-| **Start fresh** | Open the exercise catalog and workout templates with no personal records or goals. Choose Push/Pull/Legs, Upper/Lower, Full Body, or build your own rotation. |
-| **Import** | Select a FORGE JSON backup and confirm the restore to bring back your routine, settings, and history. |
+| **Full body**, **Push / Pull / Legs** or **Upper / Lower** | Start with a ready-made routine and go straight to Home. |
+| **Build my own** | Open the plan editor and choose your own days and exercises. |
+| **Restore a backup** | Select a FORGE JSON backup and confirm the restore to bring back your routine, settings, and history. |
 
-Open **Train** to start a workout. Enter the weight and reps or duration for each set, then tap **✓** to log it. Tap **Finish workout** to save the session to your history. FORGE keeps unfinished workouts as drafts.
+Tap **Start workout** on Home. Enter the weight and reps or duration for each set, then tap **✓** to log it. A weight you enter carries to the remaining sets. Grey reps are from last time, and tapping **✓** without typing logs them again. Use **⋯** beside a set or exercise for set type, reps in reserve, rest time, supersets and notes. Tap **Finish** to save the session to your history. FORGE keeps unfinished workouts as drafts.
 
-To change your schedule, open **More → Edit workout rotation**. For an explanation of the training modes and records, open **More → Quick guide**.
+To change your schedule, tap **Edit plan** on Home. For an explanation of the training modes and records, open **More → Quick guide**.
 
 ## Training features
 
@@ -124,6 +125,7 @@ python test_v2.py
 python test_v3.py
 python test_v4.py
 python test_v5.py
+python test_v6.py
 ```
 
 The tests simulate browser storage and cover workout logging, migrations, onboarding, backup restoration, exercise editing, and calendar gestures. Verify SQLite persistence, file and photo pickers, lock-screen notifications, and the widget separately on Android.
