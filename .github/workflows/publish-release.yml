@@ -1,0 +1,81 @@
+name: Publish release
+
+# Publishes the APK that "Build FORGE APK" already made for the latest commit on main,
+# so the released file is the one you tested. Run it by hand from the Actions page.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: publish-release
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  # Public fingerprint of the release key. An APK signed with another key cannot update the app.
+  RELEASE_CERT_SHA256: 8cd9a1398f88b87698f0cc92e7193d0ec6c250ca4a4100a38991a5aed4b388f7
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Require main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run this workflow from the main branch."
+          exit 1
+
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Download the tested APK
+        run: |
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build-apk.yml/runs?head_sha=$GITHUB_SHA&branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [ -z "$run_id" ]; then
+            echo "::error::No finished build for the latest commit on main. Wait for Build FORGE APK to succeed, then try again."
+            exit 1
+          fi
+          if ! gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name FORGE-APK --dir release; then
+            echo "::error::Could not download the APK. Builds are kept for 30 days, so run Build FORGE APK again if it has expired."
+            exit 1
+          fi
+
+      - name: Check the APK
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          "${tools}apksigner" verify --print-certs release/FORGE.apk > certs.txt
+          if ! grep -q "SHA-256 digest: $RELEASE_CERT_SHA256" certs.txt; then
+            echo "::error::The APK is not signed with the FORGE release key."
+            exit 1
+          fi
+          version=$("${tools}aapt2" dump badging release/FORGE.apk | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p")
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error::Unexpected version '$version' in the APK."
+            exit 1
+          fi
+          if ! grep -qF "FORGE $version ·" app/src/main/assets/index.html; then
+            echo "::error::The More page does not say FORGE $version. Update it in index.html."
+            exit 1
+          fi
+          tag="v$version"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+$ ]] && tag="$tag.0"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
+            echo "::error::$tag is already published. Raise versionName in app/build.gradle first."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      - name: Write release notes
+        run: |
+          tr -d '\r' < CHANGELOG.md | awk -v heading="## $VERSION" '$0 == heading {found=1; next} /^## / {found=0} found' > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no '## $VERSION' section."
+            exit 1
+          fi
+
+      - name: Publish
+        run: gh release create "$TAG" release/FORGE.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FORGE $VERSION" --notes-file notes.md --latest

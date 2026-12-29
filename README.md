@@ -11,7 +11,7 @@ Build your routine, log your sets, track your progress and achieve your fitness 
 
 [![Download APK](https://img.shields.io/badge/Download-Android_APK-84CC16?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Jeet10/forge-android/releases/latest/download/FORGE.apk)
 
-[![Release](https://img.shields.io/badge/Release-v5.0.0-84CC16?style=flat-square)](https://github.com/Jeet10/forge-android/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Jeet10/forge-android?style=flat-square&label=Release&color=84CC16)](https://github.com/Jeet10/forge-android/releases/latest)
 ![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android)
 ![Storage](https://img.shields.io/badge/Storage-Offline-4285F4?style=flat-square)
 ![Privacy](https://img.shields.io/badge/Privacy-Local_First-8B5CF6?style=flat-square)
@@ -112,9 +112,17 @@ The [Build FORGE APK workflow](.github/workflows/build-apk.yml) runs on pushes t
 
 Every build is signed with the project's release key and gets a higher `versionCode`, so it installs over the previous one and keeps your data. The workflow stops if the key is not set up. See [Signing](docs/SIGNING.md).
 
-Download the **FORGE-APK** artifact from a successful run and extract `FORGE.apk`. Artifacts are retained for 30 days. Publishing the APK to GitHub Releases is a separate step.
+Download the **FORGE-APK** artifact from a successful run and extract `FORGE.apk`. Artifacts are retained for 30 days.
 
-Keep the application ID `com.j33t.forge` and update `versionName` in `app/build.gradle` for each release. Local debug builds use a different key, so they cannot update an app installed from this workflow.
+Keep the application ID `com.j33t.forge`. Local debug builds use a different key, so they cannot update an app installed from this workflow.
+
+### Publish a release
+
+1. Raise `versionName` in `app/build.gradle` and the version on the More page in `index.html`. Rename the top section of `CHANGELOG.md` to the new version, such as `## 5.2`.
+2. Merge to `main` and wait for **Build FORGE APK** to finish. Test that APK on a phone.
+3. Open **Actions → Publish release → Run workflow** and run it on `main`.
+
+The [Publish release workflow](.github/workflows/publish-release.yml) publishes the APK from step 2 and uses the changelog section as the notes. It stops if the version is already published, the notes are missing or the signing key is wrong.
 
 ## Testing
 
