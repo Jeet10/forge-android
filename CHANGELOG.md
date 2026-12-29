@@ -1,5 +1,21 @@
 ﻿# FORGE changelog
 
+## Unreleased
+
+- Simplified set logging to weight, reps and a larger ✓. Set type, reps in reserve, rest time, supersets, notes and deletion moved into ⋯ menus.
+- Carried an entered weight to the remaining sets, and showed last time's reps as hints that ✓ logs when no reps are typed.
+- Folded finished exercises and kept Finish on screen during a workout.
+- Kept the planned number of sets for the next workout when some were skipped.
+- Replaced the first-launch screen with a choice of routines that leads straight to Home.
+- Reduced Home to today's exercises, the last 7 days and the last session. Comeback, deload and abs recovery appear when they apply.
+- Added a Plan tab for your plan, exercises, saved plans and goals. Library moved inside it, and one day opens at a time in the plan editor.
+- Limited More to the rest timer, backups and training options. Measurements and photos moved to Progress.
+- Rewrote labels, messages and the quick guide in plain language, and spelled out units.
+- Made Android Back return to the previous level before Home.
+- Added a sound when you tick a set, with a longer one for the last set of an exercise. Turn it off under More.
+- Rebuilt drag-to-reorder: the held item follows your finger, the others slide aside, and cards fold while you drag.
+- Refused invalid loads and reps that could make saved data unreadable.
+
 ## 5.0
 
 - Added horizontal swipes and reduced-motion support to the workout calendar.
