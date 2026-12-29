@@ -39,30 +39,30 @@ On first launch, choose how you want to train.
 
 | Option | What happens |
 | --- | --- |
-| **Full body**, **Push / Pull / Legs** or **Upper / Lower** | Start with a ready-made routine and go straight to Home. |
+| **Full body**, **Push / Pull / Legs** or **Upper / Lower** | Start with a ready-made plan and go straight to Home. |
 | **Build my own** | Open the plan editor and choose your own days and exercises. |
 | **Restore a backup** | Select a FORGE JSON backup and confirm the restore to bring back your routine, settings, and history. |
 
 Tap **Start workout** on Home. Enter the weight and reps or duration for each set, then tap **✓** to log it. A weight you enter carries to the remaining sets. Grey reps are from last time, and tapping **✓** without typing logs them again. Use **⋯** beside a set or exercise for set type, reps in reserve, rest time, supersets and notes. Tap **Finish** to save the session to your history. FORGE keeps unfinished workouts as drafts.
 
-To change your schedule, tap **Edit plan** on Home. For an explanation of the training modes and records, open **More → Quick guide**.
+To change your schedule, open the **Plan** tab. For an explanation of the training options and records, open **More → Quick guide**.
 
 ## Training features
 
-- **Workout planning** — Save routine templates, reorder exercises and training days, and add rest days to a rotation of any length.
+- **Workout planning** — Save and switch between plans, reorder exercises and days, and add rest days to a repeating plan of any length.
 - **Exercise library** — Browse 52 built-in exercises with technique notes and muscle diagrams. Create custom exercises and choose their units, target muscles, and rest times.
 - **Set logging** — Track warm-ups, working sets, failure sets, supersets, notes, and optional reps in reserve (RIR).
 - **Progress tracking** — Review sessions on a calendar, compare training volume by muscle group, and track goals, body measurements, and progress photos.
 - **Gym profiles** — Keep records separate when equipment or units differ between gyms.
-- **Comeback and deload modes** — Establish a new working baseline after a break while keeping past records, or pause progression suggestions during lighter training.
+- **Comebacks and lighter training** — Establish a new working baseline after a break while keeping past records, or pause progression suggestions during lighter training.
 
 ### How FORGE compares lifts
 
-**Current** uses the first completed working or failure set from your latest comparable session. **Peak** uses the highest recorded non-warm-up load, including imported reference weights. An imported reference can contribute to a peak without creating a workout on the calendar.
+**Latest** uses the first completed working or failure set from your latest comparable session. **Best** uses the highest recorded non-warm-up load, including imported reference weights. An imported reference can count towards your best without creating a workout on the calendar.
 
 ### Rest timers
 
-Open **More → Timer & notification permissions** to enable notifications and, where available, exact alarms. Add the **FORGE Rest** widget to your Android home screen to see the countdown.
+Open **More → Allow rest alerts** to enable notifications and, where available, exact alarms. Add the **FORGE Rest** widget to your Android home screen to see the countdown.
 
 Try a short timer with your screen locked. Battery restrictions can delay alerts, and reminders may be lost after a reboot or force-stop.
 
@@ -70,13 +70,13 @@ Try a short timer with your screen locked. Battery restrictions can delay alerts
 
 FORGE stores Android data locally in SQLite. The app requests no internet permission and provides no cloud sync. Keep a backup outside the app before changing devices, reinstalling, or clearing app data.
 
-Under **More → Data & privacy**, choose the format that fits your task.
+Under **More → Your backup**, choose the format that fits your task.
 
 | Action | Use it to |
 | --- | --- |
-| **Export JSON backup** | Save a restorable copy of your data, including progress photos. Keep this file private. |
-| **Restore JSON backup** | Load a saved backup into an existing installation. |
-| **Export CSV history** | Review workout history in a spreadsheet. Use JSON for restores. |
+| **Save a backup** | Save a restorable copy of your data, including progress photos. Keep this file private. |
+| **Restore a backup** | Load a saved backup into an existing installation. |
+| **Export as spreadsheet (CSV)** | Review workout history in a spreadsheet. Use JSON for restores. |
 
 **Restoring a backup replaces all local data.** Export your current data first if you want to keep it.
 
@@ -126,6 +126,7 @@ python test_v3.py
 python test_v4.py
 python test_v5.py
 python test_v6.py
+python test_v7.py
 ```
 
 The tests simulate browser storage and cover workout logging, migrations, onboarding, backup restoration, exercise editing, and calendar gestures. Verify SQLite persistence, file and photo pickers, lock-screen notifications, and the widget separately on Android.

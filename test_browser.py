@@ -39,8 +39,8 @@ with sync_playwright() as p:
     assert page.evaluate("stats('ch1').h.length")==2
     page.evaluate("showDetail('ch1')");assert page.locator('h1').inner_text()=='Incline Machine Chest Press'
     page.evaluate("startTimer(1,'Test timer')");page.wait_for_timeout(1400);assert page.evaluate('S.timer.notified')
-    page.evaluate('stopTimer();go("library")');page.locator('input[placeholder="Search exercise"]').fill('lateral');assert page.locator('#libresults').inner_text().count('Cable Lateral Raises')==1
-    page.evaluate('go("more")');page.get_by_text('Body measurements & steps').click();page.locator('#m-weight').fill('63');page.get_by_text("Save today's measurements").click();assert page.evaluate('S.measurements[0].weight')==63
+    page.evaluate('stopTimer();go("library")');page.locator('input[placeholder="Search exercises"]').fill('lateral');assert page.locator('#libresults').inner_text().count('Cable Lateral Raises')==1
+    page.evaluate('go("analytics")');page.get_by_text('Body measurements').click();page.locator('#m-weight').fill('63');page.get_by_text("Save today's measurements").click();assert page.evaluate('S.measurements[0].weight')==63
     page.evaluate('go("more");let backup=JSON.stringify(S);restore(backup)');assert page.evaluate('S.sessions.length')==2
     assert not errors,errors
     print('PASS: seed library, comeback, logging, timer, pause/resume, reload, history, peak/current, rotation, search, measurements, backup restore')

@@ -8,6 +8,10 @@
 - Kept the planned number of sets for the next workout when some were skipped.
 - Replaced the first-launch screen with a choice of routines that leads straight to Home.
 - Reduced Home to today's exercises, the last 7 days and the last session. Comeback, deload and abs recovery appear when they apply.
+- Added a Plan tab for your plan, exercises, saved plans and goals. Library moved inside it, and one day opens at a time in the plan editor.
+- Limited More to the rest timer, backups and training options. Measurements and photos moved to Progress.
+- Rewrote labels, messages and the quick guide in plain language, and spelled out units.
+- Made Android Back return to the previous level before Home.
 - Refused invalid loads and reps that could make saved data unreadable.
 
 ## 5.0

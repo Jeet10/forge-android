@@ -16,12 +16,12 @@ with sync_playwright() as p:
     # User-created goal and load target via actual UI
     page.evaluate("go('skills')")
     page.get_by_role('button',name='＋ Goal').click();page.locator('#gn').fill('Strength');page.get_by_role('button',name='Save goal').click()
-    page.get_by_role('button',name='＋ Add stage').last.click();page.locator('#ge').select_option('ch1');page.locator('#gm').select_option('load');page.locator('#gt').fill('95');page.get_by_role('button',name='Save stage').click()
+    page.get_by_role('button',name='＋ Add step').last.click();page.locator('#ge').select_option('ch1');page.locator('#gm').select_option('load');page.locator('#gt').fill('95');page.get_by_role('button',name='Save step').click()
     assert page.evaluate('S.goals.at(-1).stages[0].metric')=='load'
-    assert '90 / 95 KG' in page.locator('#app').inner_text()
-    page.get_by_role('button',name='Mark milestone').last.click();assert page.evaluate('S.goals.at(-1).stages[0].done')
+    assert '90 / 95 kg' in page.locator('#app').inner_text()
+    page.get_by_role('button',name='Options for Incline Machine Chest Press').last.click();page.get_by_role('button',name='Mark as done').click();assert page.evaluate('S.goals.at(-1).stages[0].done')
     # Goal removal keeps library
-    page.evaluate("editGoal(S.goals.at(-1).id)");page.get_by_role('button',name='Delete goal (keep exercise history)').click();assert page.evaluate("!!ex('ch1')")
+    page.evaluate("editGoal(S.goals.at(-1).id)");page.get_by_role('button',name='Delete goal').click();assert page.evaluate("!!ex('ch1')")
     # Archiving and deletion
     page.evaluate("showDetail('sk2')");page.get_by_role('button',name='Archive exercise').click();assert page.evaluate("ex('sk2').archived")
     page.get_by_role('button',name='Restore exercise').click();assert not page.evaluate("ex('sk2').archived")
